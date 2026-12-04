@@ -22,7 +22,7 @@ export default function SongCommentsModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[1001] flex items-center justify-center p-4 bg-black bg-opacity-50">
+    <div className="fixed inset-0 z-[1001] flex items-center justify-center p-4 bg-black/50">
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-start justify-between p-4 border-b">
