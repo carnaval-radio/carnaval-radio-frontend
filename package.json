@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint app components GlobalState helpers src scripts tests next.config.js vitest.config.mts",
-    "typecheck": "tsc --noEmit --incremental false",
+    "typecheck": "next typegen && tsc --noEmit --incremental false",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
