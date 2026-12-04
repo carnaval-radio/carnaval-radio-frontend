@@ -10,7 +10,7 @@ This is the frontend of Carnaval-Radio.nl, built with Next.JS
 ## Getting Started
 
 - Create `.env.local` in the root
-- Copy the `.env.example` file into the `.env.local` file.
+- Copy the `.env.example` file into the `.env.local` file and replace the example values with your own configuration. Never commit credentials.
 
 Use Node.js 24.15 or newer within the Node 24 release line (see [.nvmrc](.nvmrc)) and the pinned pnpm version in [package.json](package.json). CI and Vercel use the same Node major.
 
