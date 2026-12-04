@@ -16,7 +16,7 @@ export interface NotificationData {
 }
 
 export const notificationData: NotificationData = {
-  enabled: true,
+  enabled: false,
   nudgeEnabled: true,
   startsAt: "2026-11-08T10:45:00+01:00",
   campaignId: "jubileum-2027-2026-11-08-1045",
