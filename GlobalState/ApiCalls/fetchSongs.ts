@@ -12,32 +12,6 @@ export interface RecentSong extends Song {
   url: string;
 }
 
-/*
-EXAMPLE FORMAT FROM RELIASTREAM API:
-{
-  status: true,
-  nowplaying: 'Schintaler - Wat n nach',
-  coverart: 'https://is1-ssl.mzstatic.com/image/thumb/Music/6e/1e/70/mzi.rxknwhat.jpg/100x100bb.jpg',
-  servername: 'Unspecified name',
-  trackhistory: [
-    "Sjoenkeldaddy - Sjoenkeldaddy's",
-    "Gans D'r Aaf - Pruuf Mar & De Roerdassen",
-    'Nonk bob Oet Jamaica - Dat Bin Ich Vergaete',
-    "Joaaaa ! - Prinsen Veur 't Leave",
-    'Carnaval-Radio Jingle - Fabrizio'
-  ],
-  covers: [
-    'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/27/d9/f5/27d9f574-e1f5-cc6f-ad8a-59027ff918ea/artwork.jpg/100x100bb.jpg',
-    'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/13/a8/aa/13a8aab3-8e97-f4b7-526f-704167cae375/859703653873_cover.jpg/100x100bb.jpg',
-    'https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/08/66/6c/08666c7b-4eb1-6356-225d-68bcf2f797f9/B720001069.jpg/100x100bb.jpg',
-    'https://s20.reliastream.com:2020/system/theme/Material/images/defaultCover/black-vinyl-record-playing-on-turntable-1389429.jpg',
-    'https://s20.reliastream.com:2020/covers//68d177a99ab10.png'
-  ],
-  connections: 2,
-  bitrate: 128,
-  format: { '0': 'audio/aac' }
-}
-*/
 type CentovaResponse = {
   items: {
     title: string;
@@ -59,7 +33,7 @@ type CentovaStreamInfoResponse = {
   }[];
 };
 
-type ReliaStreamResponse = {
+type MediaCPResponse = {
   data: {
     nowplaying: string;
     coverart: string;
@@ -77,7 +51,7 @@ function centovaRequestOptions() {
 
 export async function fetchNowPlaying(): Promise<RecentSong> {
   const source = getRadioSource();
-  if (source.provider === "reliastream") {
+  if (source.provider === "mediacp") {
     const [song] = await fetchRadioSongs(source.nowPlayingUrl);
     if (!song) throw new Error("Radio provider returned no current track");
     return song;
@@ -144,7 +118,7 @@ export async function fetchSongs(): Promise<RecentSong[]> {
 // Unlike the history wrapper, let the player surface metadata failures.
 export async function fetchRadioSongs(songsUrl = getRadioSource().songsUrl): Promise<RecentSong[]> {
     const source = getRadioSource();
-    if (source.provider === "coophosting") {
+    if (source.provider === "centova") {
       const { data } = await axios.get<CentovaResponse>(songsUrl, centovaRequestOptions());
       if (!Array.isArray(data.items) || data.items.length === 0) {
         throw new Error("Centova Cast returned no recent tracks");
@@ -153,7 +127,7 @@ export async function fetchRadioSongs(songsUrl = getRadioSource().songsUrl): Pro
         if (typeof item.title !== "string" || !item.title.trim() || !Number.isFinite(item.date)) {
           throw new Error("Centova Cast returned invalid track metadata");
         }
-        // Centova uses artist - title, unlike ReliaStream history.
+        // Centova uses artist - title, unlike MediaCP history.
         const separator = item.title.indexOf(" - ");
         const song = enrichTitle(separator < 0
           ? { artist: "Unknown", title: item.title }
@@ -171,7 +145,7 @@ export async function fetchRadioSongs(songsUrl = getRadioSource().songsUrl): Pro
     }
     const {
       data: { nowplaying, coverart, trackhistory, covers },
-    }: ReliaStreamResponse =
+    }: MediaCPResponse =
       await axios.get(songsUrl, { timeout: 10000 });
     let previousSongNameContainsLive = false;
 

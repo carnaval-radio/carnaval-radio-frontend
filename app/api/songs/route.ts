@@ -54,8 +54,8 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // Centova provides real play times; ReliaStream history times are estimated.
-  const preferRadioTime = getRadioSource().provider === "coophosting";
+  // Centova provides real play times; MediaCP history times are estimated.
+  const preferRadioTime = getRadioSource().provider === "centova";
   const TEN_MINUTES_MS = 10 * 60 * 1000;
   const mergedMap = new Map<string, RecentSong>();
   const radioIds = new Set<string>();

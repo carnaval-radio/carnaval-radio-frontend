@@ -2,8 +2,6 @@
 
 This is the frontend of Carnaval-Radio.nl, built with Next.JS
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/2ee00722-68c7-4cbf-a9d9-813ae8882cf2/deploy-status)](https://app.netlify.com/sites/carnaval-radio/deploys)
-
 ![Vercel](https://vercelbadge.vercel.app/api/carnaval-radio/carnaval-radio-frontend)
 
 
@@ -33,28 +31,27 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 
 ### Radio provider switching
 
-Playback, now-playing metadata and recent history share the provider selected by
-`NEXT_PUBLIC_RADIO_PROVIDER`. It defaults to `coophosting` for the temporary
-Coophosting stream and Centova Cast recent feed. This bypasses the CMS stream URL
-so an old CMS setting cannot send listeners back to the unavailable stream.
+Playback, now-playing metadata and recent history use the metadata format selected
+by `NEXT_PUBLIC_RADIO_FORMAT`: `mediacp` (the default) or `centova`. These
+refer to the control panel's API format, not the Icecast or Shoutcast stream
+protocol. MediaCP uses the CMS stream URL, falling back to
+`NEXT_PUBLIC_STREAM_FALLBACK`. The optional `NEXT_PUBLIC_RADIO_STREAM_URL`,
+`NEXT_PUBLIC_RADIO_SONGS_URL`, and `NEXT_PUBLIC_RADIO_NOW_PLAYING_URL` settings
+override the endpoints. Centova requires all three settings and bypasses the CMS.
+An explicit stream override also bypasses the CMS for MediaCP. If artwork comes
+from an additional HTTPS hostname, set `RADIO_IMAGE_HOST` to that hostname.
+Public environment settings require a rebuild/redeploy. Switching is manual,
+not automatic: metadata availability alone does not prove a stream is healthy.
+The former `NEXT_PUBLIC_RADIO_PROVIDER` setting is no longer used.
 
-To switch back, set `NEXT_PUBLIC_RADIO_PROVIDER=reliastream` and rebuild/redeploy.
-ReliaStream uses the CMS stream URL, falling back to `NEXT_PUBLIC_STREAM_FALLBACK`
-if the CMS is unavailable. Optional `NEXT_PUBLIC_RADIO_STREAM_URL` and
-`NEXT_PUBLIC_RADIO_SONGS_URL` overrides replace the selected provider's URLs;
-the metadata format must still match that provider. An explicit stream override
-also bypasses the CMS. Public environment settings require a rebuild/redeploy.
-Switching is manual/configurable, not automatic: metadata availability alone
-does not prove an audio stream is healthy.
-
-The Coophosting player checks `streaminfo.get` and the recent feed in parallel,
+The Centova player checks `streaminfo.get` and the recent feed in parallel,
 using the track with the newest actual start timestamp. Ties prefer
 `streaminfo.get`; if one endpoint fails, the other is used and the failure is
 logged. If both fail, the player shows its existing provider-error message.
 This makes two direct provider requests per player refresh, without adding site
 API calls. `NEXT_PUBLIC_RADIO_NOW_PLAYING_URL` optionally overrides the dedicated
 now-playing endpoint. History uses each feed item's actual Unix timestamp,
-including when merging nearby database entries; ReliaStream retains estimated
+including when merging nearby database entries; MediaCP retains estimated
 history times. Player and history refresh every 30 seconds. History requests use
 normal browser caching: responses allow 30 seconds in the browser and 60 seconds
 in a shared CDN cache, with another 30 seconds of stale-while-revalidate.

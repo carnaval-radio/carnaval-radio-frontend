@@ -36,8 +36,15 @@ function request(query = "") {
   return new NextRequest(`http://localhost/api/songs${query}`);
 }
 
+function configureCentova() {
+  vi.stubEnv("NEXT_PUBLIC_RADIO_FORMAT", "centova");
+  vi.stubEnv("NEXT_PUBLIC_RADIO_STREAM_URL", "https://example.test/stream");
+  vi.stubEnv("NEXT_PUBLIC_RADIO_SONGS_URL", "https://example.test/recent");
+  vi.stubEnv("NEXT_PUBLIC_RADIO_NOW_PLAYING_URL", "https://example.test/current");
+}
+
 beforeEach(async () => {
-  vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "reliastream");
+  vi.stubEnv("NEXT_PUBLIC_RADIO_FORMAT", "mediacp");
   vi.resetModules();
   vi.useFakeTimers();
   vi.setSystemTime(now);
@@ -119,7 +126,7 @@ describe("songs API", () => {
   });
 
   it("preserves actual Centova timestamps instead of nearby database estimates", async () => {
-    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "coophosting");
+    configureCentova();
     services.isConfigured.mockReturnValue(true);
     services.loadSongs.mockResolvedValue([song("same-track", now)]);
     services.fetchSongs.mockResolvedValue([

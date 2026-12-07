@@ -11,11 +11,11 @@ const nextConfig = {
         protocol: 'https',
         hostname: '**.reliastream.com',
       },
-      {
+      ...(process.env.RADIO_IMAGE_HOST ? [{
         protocol: 'https',
-        hostname: 'server1.coophosting.nl',
-      },
-            {
+        hostname: process.env.RADIO_IMAGE_HOST,
+      }] : []),
+      {
         protocol: 'https',
         hostname: '**.mzstatic.com',
       },

@@ -88,7 +88,7 @@ Works on:
 - Clear browser cache
 
 ### Audio not playing on Cast?
-- Check stream URL is accessible: https://s20.reliastream.com:2020/json/stream/8010
+- Check that the configured stream URL is accessible
 - Verify stream format is compatible (currently using audio/mpeg)
 - Check Chromecast volume is not muted
 

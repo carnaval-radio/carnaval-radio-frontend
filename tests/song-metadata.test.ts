@@ -16,8 +16,16 @@ import { getRadioSource } from "@/data/radioConfig";
 
 vi.mock("axios", () => ({ default: { get: vi.fn() } }));
 
+function configureCentova() {
+  vi.stubEnv("NEXT_PUBLIC_RADIO_FORMAT", "centova");
+  vi.stubEnv("NEXT_PUBLIC_RADIO_STREAM_URL", "https://example.test/stream");
+  vi.stubEnv("NEXT_PUBLIC_RADIO_SONGS_URL", "https://example.test/recent");
+  vi.stubEnv("NEXT_PUBLIC_RADIO_NOW_PLAYING_URL", "https://example.test/current");
+}
+
 beforeEach(() => {
-  vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "reliastream");
+  vi.stubEnv("NEXT_PUBLIC_RADIO_FORMAT", "mediacp");
+  vi.stubEnv("NEXT_PUBLIC_RADIO_STREAM_URL", "");
   vi.stubEnv("NEXT_PUBLIC_RADIO_SONGS_URL", "");
   vi.stubEnv("NEXT_PUBLIC_RADIO_NOW_PLAYING_URL", "");
   vi.useFakeTimers();
@@ -34,8 +42,8 @@ describe("song metadata", () => {
     "https://is5-ssl.mzstatic.com/image/thumb/Music221/v4/5d/2b/c0/5d2bc0d7-53cc-cf7b-b400-e7c8742fa5d6/artwork.jpg/600x600bb.webp?quality=80",
     String.raw`https:\/\/is1-ssl.mzstatic.com\/image\/thumb\/Music221\/v4\/5d\/2b\/c0\/5d2bc0d7-53cc-cf7b-b400-e7c8742fa5d6\/artwork.jpg\/100x100bb.jpg`,
     "https://is1-ssl.mzstatic.com/image/thumb/5D2BC0D7-53CC-CF7B-B400-E7C8742FA5D6/artwork.jpg",
-    "https://server1.coophosting.nl/static/novanani/covers/nocover.png",
-    "https://www.carnaval-radio.nl/_next/image?url=https%3A%2F%2Fserver1.coophosting.nl%2Fstatic%2Fnovanani%2Fcovers%2Fnocover.png&w=128&q=75",
+    "https://example.test/covers/nocover.png",
+    "https://www.carnaval-radio.nl/_next/image?url=https%3A%2F%2Fexample.test%2Fcovers%2Fnocover.png&w=128&q=75",
     "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/8e/96/f0/8e96f0c5-404a-896b-d64d-9d5b3eb2de51/artwork.jpg/100x100bb.jpg",
     "https://is5-ssl.mzstatic.com/image/thumb/8E96F0C5-404A-896B-D64D-9D5B3EB2DE51/artwork.jpg/600x600bb.webp",
     "https://www.carnaval-radio.nl/_next/image?url=https%3A%2F%2Fis1-ssl.mzstatic.com%2Fimage%2Fthumb%2FMusic221%2Fv4%2F8e%2F96%2Ff0%2F8e96f0c5-404a-896b-d64d-9d5b3eb2de51%2Fartwork.jpg%2F100x100bb.jpg&w=128&q=75",
@@ -50,7 +58,7 @@ describe("song metadata", () => {
   });
 
   it.each([
-    "https://server1.coophosting.nl/static/novanani/covers/rsz_emb_pruuf_mar_urst_ltter_a603da63.jpg",
+    "https://example.test/covers/rsz_emb_pruuf_mar_urst_ltter_a603da63.jpg",
     "https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/5f/00/f6/5f00f6c4-85e7-0092-04c2-8c7606c8f6bd/Vandaag_001.jpg/100x100bb.jpg",
   ])("preserves confirmed good covers: %s", (url) => {
     expect(isUnknownCover(url)).toBe(false);
@@ -106,7 +114,7 @@ describe("song metadata", () => {
 
 describe("radio history fetching", () => {
   it("uses the dedicated Centova current track, structured names and actual start time", async () => {
-    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "coophosting");
+    configureCentova();
     vi.mocked(axios.get).mockResolvedValueOnce({
       data: { type: "result", data: [{
         offline: false,
@@ -125,7 +133,7 @@ describe("radio history fetching", () => {
       url: "https://example.test/current.jpg",
     });
     expect(axios.get).toHaveBeenCalledWith(
-      "https://server1.coophosting.nl:2199/rpc/novanani/streaminfo.get",
+      "https://example.test/current",
       { timeout: 10000, params: { _: Math.floor(Date.now() / 30000) } },
     );
     expect(axios.get).toHaveBeenCalledTimes(2);
@@ -141,7 +149,7 @@ describe("radio history fetching", () => {
     [300, 300, "Current song"],
     [null, 300, "History song"],
   ])("selects freshest Centova track (current=%s, history=%s)", async (started, date, title) => {
-    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "coophosting");
+    configureCentova();
     vi.mocked(axios.get)
       .mockResolvedValueOnce({ data: { type: "result", data: [{
         track: { artist: "Artist", title: "Current song", started },
@@ -157,7 +165,7 @@ describe("radio history fetching", () => {
   });
 
   it.each(["current", "history"])("uses the other Centova feed when %s fails", async (failed) => {
-    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "coophosting");
+    configureCentova();
     const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
     const error = new Error("Provider timeout");
     vi.mocked(axios.get).mockImplementation(async (url) => {
@@ -176,7 +184,7 @@ describe("radio history fetching", () => {
 
   it("allows missing current-track art and start time without estimating a timestamp", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "coophosting");
+    configureCentova();
     vi.mocked(axios.get).mockResolvedValue({
       data: { type: "result", data: [{ track: { artist: "", title: "Song" } }] },
     });
@@ -194,12 +202,12 @@ describe("radio history fetching", () => {
     { type: "result", data: [{ track: { title: "Song" } }] },
   ])("rejects unavailable Centova current-track responses: %j", async (data) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "coophosting");
+    configureCentova();
     vi.mocked(axios.get).mockResolvedValue({ data });
     await expect(fetchNowPlaying()).rejects.toThrow("Centova Cast returned no current track");
   });
 
-  it("keeps ReliaStream now-playing behavior and supports a separate endpoint override", async () => {
+  it("keeps MediaCP now-playing behavior and supports a separate endpoint override", async () => {
     vi.stubEnv("NEXT_PUBLIC_RADIO_NOW_PLAYING_URL", "https://example.test/current");
     vi.mocked(axios.get).mockResolvedValue({
       data: { nowplaying: "Artist - Current song", coverart: "", trackhistory: [] },
@@ -208,14 +216,22 @@ describe("radio history fetching", () => {
     expect(axios.get).toHaveBeenCalledWith("https://example.test/current", { timeout: 10000 });
   });
 
-  it("defaults to the paired temporary stream and feed without a CMS override", async () => {
-    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "");
+  it("defaults to MediaCP and uses the CMS stream", () => {
+    vi.stubEnv("NEXT_PUBLIC_RADIO_FORMAT", "");
+    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "obsolete-value");
     vi.stubEnv("NEXT_PUBLIC_RADIO_STREAM_URL", "");
+    expect(getRadioSource()).toMatchObject({ provider: "mediacp", useCmsStream: true });
+    expect(getRadioSource().songsUrl).toBe("https://s20.reliastream.com:2020/json/stream/8010");
+    expect(getRadioSource().nowPlayingUrl).toBe(getRadioSource().songsUrl);
+  });
+
+  it("uses configured Centova endpoints and parses recent history", async () => {
+    configureCentova();
     expect(getRadioSource()).toEqual({
-      provider: "coophosting",
-      streamUrl: "https://server1.coophosting.nl/proxy/novanani/stream",
-      songsUrl: "https://server1.coophosting.nl:2199/recentfeed/novanani/json/",
-      nowPlayingUrl: "https://server1.coophosting.nl:2199/rpc/novanani/streaminfo.get",
+      provider: "centova",
+      streamUrl: "https://example.test/stream",
+      songsUrl: "https://example.test/recent",
+      nowPlayingUrl: "https://example.test/current",
       useCmsStream: false,
     });
     vi.mocked(axios.get).mockResolvedValue({
@@ -246,9 +262,17 @@ describe("radio history fetching", () => {
       songsUrl: "https://example.test/songs",
       useCmsStream: false,
     });
-    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "invalid");
+    vi.stubEnv("NEXT_PUBLIC_RADIO_FORMAT", "invalid");
     expect(() => getRadioSource()).toThrow("Unsupported radio provider");
   });
+
+  it.each(["NEXT_PUBLIC_RADIO_STREAM_URL", "NEXT_PUBLIC_RADIO_SONGS_URL", "NEXT_PUBLIC_RADIO_NOW_PLAYING_URL"])(
+    "rejects Centova configuration without %s", (key) => {
+      configureCentova();
+      vi.stubEnv(key, "");
+      expect(() => getRadioSource()).toThrow("Centova requires radio stream, songs and now-playing URLs");
+    },
+  );
 
   it.each([
     {},
@@ -256,7 +280,7 @@ describe("radio history fetching", () => {
     { items: [{ title: "Song", date: "invalid" }] },
     { items: [{ title: "", date: 1794380825 }] },
   ])("surfaces invalid Centova metadata to the player: %j", async (data) => {
-    vi.stubEnv("NEXT_PUBLIC_RADIO_PROVIDER", "coophosting");
+    configureCentova();
     vi.mocked(axios.get).mockResolvedValue({ data });
     await expect(fetchRadioSongs()).rejects.toThrow("Centova Cast returned");
   });
