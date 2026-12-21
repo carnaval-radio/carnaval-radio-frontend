@@ -62,13 +62,13 @@
     "@types/formidable": "^3.5.1",
     "@types/gtag.js": "^0.0.20",
     "@vitest/coverage-v8": "^5.1.2",
-    "baseline-browser-mapping": "^2.11.42",
+    "baseline-browser-mapping": "^2.11.45",
     "dotenv": "^18.0.10",
     "eslint": "^9.39.5",
-    "jsdom": "^31.0.1",
-    "postcss": "8.5.34",
+    "jsdom": "^31.3.0",
+    "postcss": "8.5.35",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "vitest": "^5.1.2"
   }
 }
