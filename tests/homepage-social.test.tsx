@@ -53,9 +53,11 @@ describe("homepage social layout", () => {
     const second = screen.getByRole("region", { name: "Meer op onze socials" });
     expect(first.querySelectorAll("article:not(.hidden)")).toHaveLength(3);
     expect(first.querySelectorAll("article.hidden")).toHaveLength(2);
-    expect(first.querySelector("article.hidden")).toHaveClass("min-[120rem]:block");
+    expect(first.querySelectorAll("article.hidden")[0]).toHaveClass("min-[120rem]:block");
+    expect(first.querySelectorAll("article.hidden")[1]).toHaveClass("min-[160rem]:block");
     expect(second.querySelectorAll("article")).toHaveLength(3);
-    expect(second.querySelectorAll("article.min-\\[120rem\\]\\:hidden")).toHaveLength(2);
+    expect(second.querySelectorAll("article.min-\\[120rem\\]\\:hidden")).toHaveLength(1);
+    expect(second.querySelectorAll("article.min-\\[160rem\\]\\:hidden")).toHaveLength(1);
     expect(Array.from(document.querySelectorAll("article:not(.hidden) time")).map((time) => time.getAttribute("datetime")))
       .toEqual(feed("Facebook").map((post) => post.date.toISOString()));
   });
@@ -68,7 +70,7 @@ describe("homepage social layout", () => {
     expect(screen.getByRole("heading", { name: "Laatste reacties" })).toBeInTheDocument();
   });
 
-  it("shows five unique posts per section on wide screens", async () => {
+  it("shows four or five unique posts per section at the wide breakpoints", async () => {
     const posts = [...feed("Instagram"), ...feed("Instagram").map((post) => ({
       ...post, id: `${post.id}-extra`, link: `${post.link}-extra`,
     }))];
@@ -78,12 +80,19 @@ describe("homepage social layout", () => {
     const second = screen.getByRole("region", { name: "Meer op onze socials" });
     expect(first.querySelectorAll("article")).toHaveLength(5);
     expect(first.querySelectorAll("article.hidden")).toHaveLength(2);
-    expect(first.querySelector("article.hidden")).toHaveClass("min-[120rem]:block");
-    const wideCards = [...first.querySelectorAll("article"), ...second.querySelectorAll("article")]
-      .filter((card) => !card.classList.contains("min-[120rem]:hidden"));
-    expect(wideCards).toHaveLength(10);
-    const links = wideCards.map((card) => card.querySelector("a")?.getAttribute("href"));
-    expect(new Set(links).size).toBe(10);
+    const cards = [...first.querySelectorAll("article"), ...second.querySelectorAll("article")];
+    const wideCards = cards.filter((card) =>
+      !card.classList.contains("min-[120rem]:hidden") &&
+      !card.classList.contains("min-[160rem]:block"));
+    const ultraWideCards = cards.filter((card) =>
+      !card.classList.contains("min-[120rem]:hidden") &&
+      !card.classList.contains("min-[160rem]:hidden"));
+    expect(wideCards).toHaveLength(8);
+    expect(ultraWideCards).toHaveLength(10);
+    for (const visibleCards of [wideCards, ultraWideCards]) {
+      const links = visibleCards.map((card) => card.querySelector("a")?.getAttribute("href"));
+      expect(new Set(links).size).toBe(visibleCards.length);
+    }
   });
 
   it("keeps the available platform when the other feed is empty", async () => {

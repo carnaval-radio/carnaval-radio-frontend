@@ -64,18 +64,19 @@ describe("homepage news cards", () => {
   });
 
   it("makes extra news cards available on wide screens", () => {
-    render(<PostCard posts={[article("first", "2026-11-06")]} extraWidePosts={[article("extra", "2026-11-05")]} />);
+    render(<PostCard posts={[article("first", "2026-11-06")]} widePosts={[article("wide", "2026-11-05")]} ultraWidePosts={[article("ultra", "2026-11-04")]} />);
     const region = screen.getByRole("region", { name: "Nieuwsberichten" });
-    expect(region).toHaveClass("min-[120rem]:grid-cols-5");
+    expect(region).toHaveClass("min-[120rem]:grid-cols-4", "min-[160rem]:grid-cols-5");
     expect(screen.getAllByRole("article")[1]).toHaveClass("hidden", "min-[120rem]:flex");
+    expect(screen.getAllByRole("article")[2]).toHaveClass("hidden", "min-[160rem]:flex");
   });
 
-  it("moves the first two continuation cards into the first row on wide screens", () => {
-    render(<PostCard posts={[article("four", "2026-11-06"), article("five", "2026-11-05"), article("six", "2026-11-04")]} wideHiddenCount={2} />);
+  it("moves continuation cards into the first row at each wide breakpoint", () => {
+    render(<PostCard posts={[article("four", "2026-11-06"), article("five", "2026-11-05"), article("six", "2026-11-04")]} wideHiddenCount={1} ultraWideHiddenCount={2} />);
     const cards = screen.getAllByRole("article");
     expect(cards[0]).toHaveClass("min-[120rem]:hidden");
-    expect(cards[1]).toHaveClass("min-[120rem]:hidden");
-    expect(cards[2]).not.toHaveClass("min-[120rem]:hidden");
+    expect(cards[1]).toHaveClass("min-[160rem]:hidden");
+    expect(cards[2]).not.toHaveClass("min-[120rem]:hidden", "min-[160rem]:hidden");
   });
 
   it("preserves archived article routes and handles missing covers", () => {

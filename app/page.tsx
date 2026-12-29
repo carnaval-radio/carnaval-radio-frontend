@@ -23,16 +23,16 @@ const page = async () => {
     <section className="flex-grow">
       <Hero />
       <Sponsors />
-      {posts && <PostCard posts={posts.slice(0, 3)} extraWidePosts={posts.slice(3, 5)} />}
-      <SocialWidget posts={socialPosts.slice(0, 3)} extraWidePosts={socialPosts.slice(3, 5)} />
+      {posts && <PostCard posts={posts.slice(0, 3)} widePosts={posts.slice(3, 4)} ultraWidePosts={posts.slice(4, 5)} />}
+      <SocialWidget posts={socialPosts.slice(0, 3)} widePosts={socialPosts.slice(3, 4)} ultraWidePosts={socialPosts.slice(4, 5)} />
       <div className="px-4 py-4 sm:py-8 md:px-8">
         <LatestComments />
       </div>
-      <div className={socialPosts.length <= 5 ? "min-[120rem]:hidden" : ""}>
-        <SocialWidget posts={socialPosts.slice(3, 6)} extraWidePosts={socialPosts.slice(6, 10)} wideHiddenCount={2} continuation />
+      <div className={socialPosts.length <= 4 ? "min-[120rem]:hidden" : socialPosts.length <= 5 ? "min-[160rem]:hidden" : ""}>
+        <SocialWidget posts={socialPosts.slice(3, 6)} widePosts={socialPosts.slice(6, 8)} ultraWidePosts={socialPosts.slice(8, 10)} wideHiddenCount={1} ultraWideHiddenCount={2} continuation />
       </div>
-      <div className={posts.length <= 5 ? "min-[120rem]:hidden" : ""}>
-        {posts && <PostCard posts={posts.slice(3, 6)} extraWidePosts={posts.slice(6, 10)} wideHiddenCount={2} hideTitle={true} />}
+      <div className={posts.length <= 4 ? "min-[120rem]:hidden" : posts.length <= 5 ? "min-[160rem]:hidden" : ""}>
+        {posts && <PostCard posts={posts.slice(3, 6)} widePosts={posts.slice(6, 8)} ultraWidePosts={posts.slice(8, 10)} wideHiddenCount={1} ultraWideHiddenCount={2} hideTitle={true} />}
       </div>
 
       {/* SEO Content Section */}

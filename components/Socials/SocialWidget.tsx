@@ -9,14 +9,18 @@ const fallbackURL =
 
 const SocialWidget = ({
   posts,
-  extraWidePosts = [],
+  widePosts = [],
+  ultraWidePosts = [],
   wideHiddenCount = 0,
+  ultraWideHiddenCount = 0,
   continuation = false,
   allPosts = false,
 }: {
   posts: SocialFeedPost[];
-  extraWidePosts?: SocialFeedPost[];
+  widePosts?: SocialFeedPost[];
+  ultraWidePosts?: SocialFeedPost[];
   wideHiddenCount?: number;
+  ultraWideHiddenCount?: number;
   continuation?: boolean;
   allPosts?: boolean;
 }) => {
@@ -55,13 +59,13 @@ const SocialWidget = ({
           role="region"
           aria-label="Recente social posts"
           tabIndex={0}
-          className={`mt-3 grid gap-4 px-4 pb-4 pt-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:mt-6 sm:px-8 sm:pb-6 lg:grid-cols-3 min-[120rem]:grid-cols-5 ${
+          className={`mt-3 grid gap-4 px-4 pb-4 pt-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:mt-6 sm:px-8 sm:pb-6 lg:grid-cols-3 min-[120rem]:grid-cols-4 min-[160rem]:grid-cols-5 ${
             allPosts
               ? "grid-cols-1 sm:grid-cols-2"
               : "auto-cols-[85%] grid-flow-col overflow-x-auto snap-x snap-mandatory sm:auto-cols-[45%] lg:grid-flow-row lg:auto-cols-auto lg:overflow-visible"
           }`}
         >
-          {[...posts, ...extraWidePosts].map(({ post, sources }, index) => {
+          {[...posts, ...widePosts, ...ultraWidePosts].map(({ post, sources }, index) => {
             const displayText = post.text.length > 160
               ? `${post.text.slice(0, 160).trimEnd()}...`
               : post.text;
@@ -69,7 +73,7 @@ const SocialWidget = ({
             return (
               <article
                 key={`${post.type}-${post.id}`}
-                className={`${index >= posts.length ? "hidden min-[120rem]:block" : index < wideHiddenCount ? "min-[120rem]:hidden" : ""} relative min-w-0 snap-start overflow-hidden rounded-2xl bg-white shadow-sm hover:shadow-md`}
+                className={`${index >= posts.length + widePosts.length ? "hidden min-[160rem]:block" : index >= posts.length ? "hidden min-[120rem]:block" : index < wideHiddenCount ? "min-[120rem]:hidden" : index < ultraWideHiddenCount ? "min-[160rem]:hidden" : ""} relative min-w-0 snap-start overflow-hidden rounded-2xl bg-white shadow-sm hover:shadow-md`}
               >
                 <div className="relative aspect-[4/5]">
                 <a
