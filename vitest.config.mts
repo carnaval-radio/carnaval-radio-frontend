@@ -48,7 +48,8 @@ export default defineConfig({
         "components/Events/SubmitEventForm.tsx",
         "components/Events/EventsStructuredData.tsx",
         "app/refresh/actions.ts",
-        "app/refresh/page.tsx",
+        "app/refresh/route.ts",
+        "app/refresh/result/page.tsx",
       ],
       thresholds: {
         statements: 90,

@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { gql } from "@apollo/client";
 import { queryData } from "@/GlobalState/ApiCalls/api.config";
 
@@ -25,7 +23,7 @@ const SITE_PATHS = [
   "/",
 ] as const;
 
-const NEWS_PATH_PREFIX = "/nieuwsberichten";
+const NEWS_PATH_PREFIX = "/articles";
 
 export default async function action(refreshTags: string[] = []) {
   if (refreshTags.length === 0) {
@@ -48,20 +46,20 @@ export default async function action(refreshTags: string[] = []) {
         ? refreshSocial()
         : item.startsWith("/")
           ? revalidatePath(item)
-          : updateTag(item),
+          : revalidateTag(item, { expire: 0 }),
     ),
   );
 }
 
 async function refreshSocial() {
-  updateTag("social");
+  revalidateTag("social", { expire: 0 });
   revalidatePath("/");
   revalidatePath("/social");
 }
 
 async function revalidateMainSite() {
   await Promise.all([
-    ...SITE_TAGS.map((tag) => updateTag(tag)),
+    ...SITE_TAGS.map((tag) => revalidateTag(tag, { expire: 0 })),
     ...SITE_PATHS.map((path) => revalidatePath(path)),
   ]);
 }
@@ -72,6 +70,7 @@ async function revalidateRecentNews(count: number) {
   }>({
     query: GET_LAST_NEWS_SLUGS,
     variables: { limit: count },
+    fetchPolicy: "no-cache",
   });
 
   const slugs: string[] =
