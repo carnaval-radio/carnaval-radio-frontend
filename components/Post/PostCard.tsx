@@ -13,8 +13,10 @@ import news from "@/public/news.png";
 const postDate = (post: Post) =>
   post.title ? post.pubDate : post.attributes.Date || post.attributes.publishedAt;
 
-export default function PostCard({ posts = [], hideTitle = false }: {
+export default function PostCard({ posts = [], extraWidePosts = [], wideHiddenCount = 0, hideTitle = false }: {
   posts?: Post[];
+  extraWidePosts?: Post[];
+  wideHiddenCount?: number;
   hideTitle?: boolean;
 }) {
   const sortedPosts = [...posts].sort((a, b) =>
@@ -36,8 +38,8 @@ export default function PostCard({ posts = [], hideTitle = false }: {
             <span className="sm:hidden">Alles</span><span className="hidden sm:inline">Alle nieuws</span> <FaArrowRight aria-hidden="true" />
           </Link>
         </div>
-        <div role="region" aria-label="Nieuwsberichten" tabIndex={0} className="grid auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid-flow-row sm:grid-cols-2 sm:auto-cols-auto sm:overflow-visible lg:grid-cols-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          {sortedPosts.map((post, index) => {
+        <div role="region" aria-label="Nieuwsberichten" tabIndex={0} className="grid auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid-flow-row sm:grid-cols-2 sm:auto-cols-auto sm:overflow-visible lg:grid-cols-3 min-[120rem]:grid-cols-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          {[...sortedPosts, ...extraWidePosts].map((post, index) => {
             const title = post.title || post.attributes.Title;
             const href = post.title
               ? `/nieuwsberichten/o/${post.title.replace(/[^a-zA-Z0-9\s]/g, "").replaceAll(" ", "-")}`
@@ -51,7 +53,7 @@ export default function PostCard({ posts = [], hideTitle = false }: {
             const video = post.attributes?.CoverVideo?.data?.attributes?.url;
 
             return (
-              <article key={post.id || href} className={`flex min-w-0 snap-start flex-col overflow-hidden rounded-2xl shadow-sm hover:shadow-md ${
+              <article key={post.id || href} className={`${index >= sortedPosts.length ? "hidden min-[120rem]:flex" : index < wideHiddenCount ? "flex min-[120rem]:hidden" : "flex"} min-w-0 snap-start flex-col overflow-hidden rounded-2xl shadow-sm hover:shadow-md ${
                 index % 3 === 0 ? "bg-tertiaryShade_2" : index % 3 === 1 ? "bg-secondaryShade_2" : "bg-primaryShade_3"
               }`}>
                 {video ? (

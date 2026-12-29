@@ -11,7 +11,7 @@ const youtubeVideoId = "zbSbj_hSPJo";
 const HeroYoutubeMovie = () => {
     return (
         <div className="h-full w-full justify-center items-center group
-            rounded-xl min-w-[35vw] shadow-lg bg-black">
+            rounded-xl min-w-[min(35vw,35rem)] shadow-lg bg-black">
 
             <div className="relative w-full h-full">
 

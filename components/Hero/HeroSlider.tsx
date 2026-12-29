@@ -27,7 +27,7 @@ const HeroSlider = ({ slides }: { slides: Slide[] }) => {
     },
   };
   return (
-    <div className="min-w-[35vw] h-full w-full relative group px-2">
+    <div className="min-w-[min(35vw,35rem)] h-full w-full relative group px-2">
       <Carousel
         autoPlay={true}
         autoPlaySpeed={4000}

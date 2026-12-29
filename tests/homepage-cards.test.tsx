@@ -63,6 +63,21 @@ describe("homepage news cards", () => {
     expect(screen.getByTestId("news-video")).toHaveAttribute("src", "/cover.mp4");
   });
 
+  it("makes extra news cards available on wide screens", () => {
+    render(<PostCard posts={[article("first", "2026-11-06")]} extraWidePosts={[article("extra", "2026-11-05")]} />);
+    const region = screen.getByRole("region", { name: "Nieuwsberichten" });
+    expect(region).toHaveClass("min-[120rem]:grid-cols-5");
+    expect(screen.getAllByRole("article")[1]).toHaveClass("hidden", "min-[120rem]:flex");
+  });
+
+  it("moves the first two continuation cards into the first row on wide screens", () => {
+    render(<PostCard posts={[article("four", "2026-11-06"), article("five", "2026-11-05"), article("six", "2026-11-04")]} wideHiddenCount={2} />);
+    const cards = screen.getAllByRole("article");
+    expect(cards[0]).toHaveClass("min-[120rem]:hidden");
+    expect(cards[1]).toHaveClass("min-[120rem]:hidden");
+    expect(cards[2]).not.toHaveClass("min-[120rem]:hidden");
+  });
+
   it("preserves archived article routes and handles missing covers", () => {
     const legacy = { ...article("legacy", "2026-11-06"), title: "Oud nieuws!", description: "Archief", pubDate: "2026-11-06" };
     legacy.attributes.CoverImage.data.attributes.url = "";

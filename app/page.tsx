@@ -23,13 +23,17 @@ const page = async () => {
     <section className="flex-grow">
       <Hero />
       <Sponsors />
-      {posts && <PostCard posts={posts.slice(0, 3)} />}
-      <SocialWidget posts={socialPosts.slice(0, 3)} />
+      {posts && <PostCard posts={posts.slice(0, 3)} extraWidePosts={posts.slice(3, 5)} />}
+      <SocialWidget posts={socialPosts.slice(0, 3)} extraWidePosts={socialPosts.slice(3, 5)} />
       <div className="px-4 py-4 sm:py-8 md:px-8">
         <LatestComments />
       </div>
-      <SocialWidget posts={socialPosts.slice(3, 6)} continuation />
-      {posts && <PostCard posts={posts.slice(3, 6)} hideTitle={true} />}
+      <div className={socialPosts.length <= 5 ? "min-[120rem]:hidden" : ""}>
+        <SocialWidget posts={socialPosts.slice(3, 6)} extraWidePosts={socialPosts.slice(6, 10)} wideHiddenCount={2} continuation />
+      </div>
+      <div className={posts.length <= 5 ? "min-[120rem]:hidden" : ""}>
+        {posts && <PostCard posts={posts.slice(3, 6)} extraWidePosts={posts.slice(6, 10)} wideHiddenCount={2} hideTitle={true} />}
+      </div>
 
       {/* SEO Content Section */}
       <section className="bg-gray-50 py-12 px-4">

@@ -18,8 +18,13 @@ export default function SponsorCard({ sponsors }: Props) {
   const sponsorSorted = sponsorFiltered?.sort((a, b) => a.Order - b.Order);
   
   const responsive = {
+    wide: {
+      breakpoint: { max: Number.MAX_SAFE_INTEGER, min: 1920 },
+      items: 5,
+      slidesToSlide: 2,
+    },
     superLargeDesktop: {
-      breakpoint: { max: 4000, min: 1250 },
+      breakpoint: { max: 1919, min: 1250 },
       items: 4,
       slidesToSlide: 2,
     },
@@ -43,7 +48,7 @@ export default function SponsorCard({ sponsors }: Props) {
   }, []);
 
   return (
-    !loaded ? <SponsorsSkeleton /> : <div className="md:max-w-[72vw]">
+    !loaded ? <SponsorsSkeleton /> : <div className="md:max-w-[72vw] min-[120rem]:max-w-none">
       <Carousel
         showDots={false}
         responsive={responsive}

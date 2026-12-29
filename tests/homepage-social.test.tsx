@@ -51,9 +51,12 @@ describe("homepage social layout", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Carnaval Radio: 24/7 Vastelaovend muziek");
     expect(screen.getByRole("link", { name: "online luisteren" })).toHaveAttribute("href", "/luisteren");
     const second = screen.getByRole("region", { name: "Meer op onze socials" });
-    expect(first.querySelectorAll("article")).toHaveLength(3);
+    expect(first.querySelectorAll("article:not(.hidden)")).toHaveLength(3);
+    expect(first.querySelectorAll("article.hidden")).toHaveLength(2);
+    expect(first.querySelector("article.hidden")).toHaveClass("min-[120rem]:block");
     expect(second.querySelectorAll("article")).toHaveLength(3);
-    expect(Array.from(document.querySelectorAll("article time")).map((time) => time.getAttribute("datetime")))
+    expect(second.querySelectorAll("article.min-\\[120rem\\]\\:hidden")).toHaveLength(2);
+    expect(Array.from(document.querySelectorAll("article:not(.hidden) time")).map((time) => time.getAttribute("datetime")))
       .toEqual(feed("Facebook").map((post) => post.date.toISOString()));
   });
 
@@ -65,10 +68,28 @@ describe("homepage social layout", () => {
     expect(screen.getByRole("heading", { name: "Laatste reacties" })).toBeInTheDocument();
   });
 
+  it("shows five unique posts per section on wide screens", async () => {
+    const posts = [...feed("Instagram"), ...feed("Instagram").map((post) => ({
+      ...post, id: `${post.id}-extra`, link: `${post.link}-extra`,
+    }))];
+    mocks.social.mockResolvedValue(posts.map((post) => ({ post, sources: [post] })));
+    render(await HomePage());
+    const first = screen.getByRole("region", { name: "Op onze socials" });
+    const second = screen.getByRole("region", { name: "Meer op onze socials" });
+    expect(first.querySelectorAll("article")).toHaveLength(5);
+    expect(first.querySelectorAll("article.hidden")).toHaveLength(2);
+    expect(first.querySelector("article.hidden")).toHaveClass("min-[120rem]:block");
+    const wideCards = [...first.querySelectorAll("article"), ...second.querySelectorAll("article")]
+      .filter((card) => !card.classList.contains("min-[120rem]:hidden"));
+    expect(wideCards).toHaveLength(10);
+    const links = wideCards.map((card) => card.querySelector("a")?.getAttribute("href"));
+    expect(new Set(links).size).toBe(10);
+  });
+
   it("keeps the available platform when the other feed is empty", async () => {
     mocks.social.mockResolvedValue(feed("Instagram").map((post) => ({ post, sources: [post] })));
     render(await HomePage());
-    expect(screen.getAllByRole("article")).toHaveLength(6);
+    expect(document.querySelectorAll("article:not(.hidden)")).toHaveLength(6);
     expect(screen.queryByText("Facebook")).not.toBeInTheDocument();
   });
 
